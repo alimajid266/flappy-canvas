@@ -143,11 +143,17 @@
 <script>
 'use strict';
 
-const arcadeHost = location.protocol + '//' + location.hostname;
-document.getElementById('flappy-game-link').href = arcadeHost + ':8765/index.html';
-document.getElementById('flappy-new-tab').href = arcadeHost + ':8765/index.html';
-document.getElementById('zombie-game-link').href = arcadeHost + ':8766/index.html';
-document.getElementById('zombie-new-tab').href = arcadeHost + ':8766/index.html';
+const isLocalArcade = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const flappyUrl = isLocalArcade
+  ? location.protocol + '//' + location.hostname + ':8765/index.html'
+  : 'https://flappy-canvas.vercel.app/';
+const zombieUrl = isLocalArcade
+  ? location.protocol + '//' + location.hostname + ':8766/index.html'
+  : 'https://zombie-defense.vercel.app/';
+document.getElementById('flappy-game-link').href = flappyUrl;
+document.getElementById('flappy-new-tab').href = flappyUrl;
+document.getElementById('zombie-game-link').href = zombieUrl;
+document.getElementById('zombie-new-tab').href = zombieUrl;
 
 window.__errors = [];
 window.addEventListener('error', function (event) {
