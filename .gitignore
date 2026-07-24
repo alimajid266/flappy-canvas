@@ -1,0 +1,16 @@
+# Python test environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local browser driver and downloaded archives
+geckodriver*
+
+# Generated visual-test captures
+*.png
+
+# Editor and OS files
+.DS_Store
+*.swp
+*.swo
