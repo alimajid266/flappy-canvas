@@ -18,7 +18,8 @@ Current features include:
 - Clear and Rain weather modes
 - Local username, best score, and top-five leaderboard
 - Previous-run ghost replay
-- Synthesized Web Audio sound effects and persistent mute setting
+- Original procedural chiptune music plus synthesized Web Audio sound effects
+- Independent, persistent Music and SFX controls in the shared arcade rail
 - Keyboard, mouse, pointer, and touch controls
 - Responsive arcade-library rail
 
@@ -39,7 +40,7 @@ Current features include:
 | State updates | Separate `update(dt)` and `draw(ctx)` methods |
 | Maximum update delta | 0.1 seconds |
 | Persistence | Browser `localStorage` |
-| Audio | Web Audio API oscillators, created after user input |
+| Audio | Two Web Audio gain buses with procedural music and synthesized effects; created after user input |
 | Runtime dependencies | None |
 | Recommended browser | Current Firefox, Chrome, Edge, or Safari |
 
@@ -98,7 +99,9 @@ Normal starts and game-over retries enter gameplay immediately. Only unpausing t
 | Resume | `P`, `Esc`, or Space | Resume button, play button, or tap |
 | Return to menu while paused | — | Main Menu button |
 | Return to menu after game over | Enter | Main Menu button |
-| Toggle mute | `M` | Speaker button |
+| Toggle both Music and SFX | `M` | Speaker button |
+| Toggle music only | — | **MUSIC** button in the arcade rail |
+| Toggle sound effects only | — | **SFX** button in the arcade rail |
 | Change biome on menu | Left / Right | Tap left/right side of Biome row |
 | Change weather on menu | `W`, Up / Down | Tap left/right side of Weather row |
 | Edit username | A–Z, 0–9, Backspace | Keyboard entry |
@@ -116,9 +119,13 @@ The following values are stored only in the current browser profile under the `f
 - `leaderboard`
 - `biome`
 - `weather`
-- `muted`
+- `musicMuted`
+- `sfxMuted`
+- `muted` (legacy compatibility for the combined mute shortcut)
 
 Clearing site data resets these values. The leaderboard is local-only and is not shared with other devices or players.
+
+Music and sound effects are generated locally; the game downloads no audio files. Browser autoplay rules are respected: the `AudioContext` remains uncreated until the player clicks, taps, or uses an audio control. Music and SFX use separate gain buses, so either category can remain active while the other is disabled.
 
 ## Networking and deployment
 
@@ -227,7 +234,7 @@ for test in test_*.py; do
 done
 ```
 
-Tests cover gameplay physics, pipe generation and reachability, collision behavior, score persistence, pause freezing, resume-only countdown, rain freezing, responsive high-resolution Canvas rendering, font startup, pointer hit regions, ghost replay, performance, and visual states.
+Tests cover gameplay physics, pipe generation and reachability, collision behavior, score persistence, pause freezing, resume-only countdown, rain freezing, responsive high-resolution Canvas rendering, font startup, pointer hit regions, ghost replay, performance, visual states, autoplay-safe audio startup, independent gain states, and audio-setting persistence.
 
 ## Git repository manual
 
