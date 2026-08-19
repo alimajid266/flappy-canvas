@@ -1,4 +1,4 @@
-# Flappy Canvas
+# Flappy Neodym
 
 A self-contained retro Flappy Bird-style browser game built with the HTML5 Canvas API. The complete runtime—styles, embedded pixel font, gameplay code, procedural art, synthesized sound, menus, persistence, pause flow, weather, and replay ghost—lives in [`index.html`](./index.html).
 
@@ -131,7 +131,7 @@ Music and sound effects are generated locally; the game downloads no audio files
 
 ### Network architecture
 
-Flappy Canvas is a static client-side application:
+Flappy Neodym is a static client-side application:
 
 ```text
 Browser
@@ -144,10 +144,10 @@ There is no application backend, database, API, WebSocket connection, analytics 
 
 The optional arcade rail links to:
 
-- Flappy Canvas on port `8765`
+- Flappy Neodym on port `8765`
 - A separate Zombie game on port `8766`, if that project is running
 
-The Zombie link is not required for Flappy Canvas to work.
+The Zombie link is not required for Flappy Neodym to work.
 
 ### Local-only serving
 
@@ -192,7 +192,7 @@ None of those services are included in the current project.
 ## Repository layout
 
 ```text
-flappy-canvas/
+flappy-neodym/
 ├── index.html                 # Complete game runtime
 ├── README.md                  # Project documentation and manual
 ├── .gitignore                 # Local/generated file exclusions
@@ -262,7 +262,7 @@ git commit -m "Describe the change"
 No remote hosting URL is required for local Git. To connect this repository to a remote after creating an empty repository on GitHub, GitLab, or another host:
 
 ```bash
-git remote add origin https://github.com/OWNER/flappy-canvas.git
+git remote add origin https://github.com/OWNER/flappy-neodym.git
 git push -u origin main
 ```
 
