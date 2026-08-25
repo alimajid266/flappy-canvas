@@ -129,8 +129,7 @@
   .rail-brand{font-size:12px;font-weight:900;letter-spacing:1px;margin:4px 0 12px}.rail-logo{position:relative;display:block;width:34px;height:24px;margin:0 auto 7px;background:#5730a8;border:4px solid #151515;box-shadow:inset 9px 0 #ff7a59,inset -9px 0 #8bc34a}.rail-logo:after{content:'';position:absolute;left:11px;top:6px;width:4px;height:4px;background:#f7d154;box-shadow:-5px 0 #f7d154,5px 0 #f7d154,0 -5px #f7d154,0 5px #f7d154}
   .game-entry{position:relative}.game-tile{display:block;width:100%;min-height:58px;margin:7px 0;padding:8px 3px;border:3px solid #140a2b;color:#fff7d6;background:#5730a8;font:900 10px ui-monospace,SFMono-Regular,Consolas,monospace;text-decoration:none;cursor:pointer}.game-tile.flappy{color:#2f185c;background:#ff7a59}.game-tile.zombie{color:#142414;background:#8bc34a}.game-tile.active{border-color:#fff7d6;box-shadow:inset 0 -5px 0 rgba(20,10,43,.28)}.game-tile.available:hover,.game-tile.available:focus-visible{filter:brightness(1.12);transform:translate(-1px,-1px)}.game-tile small{display:block;margin-top:5px;font-size:8px}.game-tile.future{opacity:.62;color:#fff7d6;background:#3b2871}
   .open-tab{position:absolute;right:4px;top:4px;width:22px;height:22px;line-height:18px;color:#fff;background:#21123f;border:2px solid #f7d154;text-decoration:none;font-size:12px}.open-tab:hover,.open-tab:focus-visible{color:#21123f;background:#f7d154}
-  .rail-audio{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:10px 0 8px;padding-top:9px;border-top:2px solid #6f55a7}.audio-toggle{min-width:0;padding:6px 2px;color:#fff7d6;background:#21123f;border:2px solid #f7d154;font:900 8px ui-monospace,SFMono-Regular,Consolas,monospace;cursor:pointer}.audio-toggle small{display:block;margin-top:3px;color:#9fe36b;font-size:7px}.audio-toggle[data-state="off"]{color:#9d91ba;border-color:#6f628e}.audio-toggle[data-state="off"] small{color:#ff7a59}.audio-toggle:hover,.audio-toggle:focus-visible{background:#5730a8}
-  @media(max-width:760px){body{padding-left:68px}.game-rail{left:4px;width:62px;padding:5px}.rail-brand{font-size:8px}.rail-logo{width:28px;height:20px}.game-tile{min-height:44px;font-size:7px}.game-tile small{display:none}.open-tab{width:18px;height:18px;line-height:14px;font-size:9px}.rail-audio{grid-template-columns:1fr}.audio-toggle{font-size:7px;padding:4px 1px}.audio-toggle small{display:none}canvas{max-width:calc(100vw - 90px)}}
+  @media(max-width:760px){body{padding-left:68px}.game-rail{left:4px;width:62px;padding:5px}.rail-brand{font-size:8px}.rail-logo{width:28px;height:20px}.game-tile{min-height:44px;font-size:7px}.game-tile small{display:none}.open-tab{width:18px;height:18px;line-height:14px;font-size:9px}canvas{max-width:calc(100vw - 90px)}}
 </style>
 </head>
 <body>
@@ -143,10 +142,6 @@
   <div class="game-entry">
     <a id="zombie-game-link" class="game-tile available zombie" href="http://localhost:8766/index.html">ZOMBIE DEFENSE<small>PLAY GAME</small></a>
     <a id="zombie-new-tab" class="open-tab" href="http://localhost:8766/index.html" target="_blank" rel="noopener" aria-label="Open Zombie Defense in a new tab" title="Open in new tab">↗</a>
-  </div>
-  <div class="rail-audio" aria-label="Audio settings">
-    <button id="music-toggle" class="audio-toggle" type="button" data-state="on" aria-pressed="false">♫ MUSIC<small>ON</small></button>
-    <button id="sfx-toggle" class="audio-toggle" type="button" data-state="on" aria-pressed="false">⚡ SFX<small>ON</small></button>
   </div>
   <button class="game-tile future" type="button" disabled>MORE GAMES<small>COMING SOON</small></button>
 </aside>
@@ -331,123 +326,6 @@ class Storage {
   setJSON(key, value) {
     try { localStorage.setItem(this.prefix + key, JSON.stringify(value)); } catch (error) {}
   }
-}
-
-class SoundManager {
-  constructor(storage) {
-    this.storage = storage;
-    const legacyMuted = storage.getBoolean('muted', false);
-    this.musicMuted = storage.getBoolean('musicMuted', legacyMuted);
-    this.sfxMuted = storage.getBoolean('sfxMuted', legacyMuted);
-    this.context = null;
-    this.musicBus = null;
-    this.sfxBus = null;
-    this.musicStep = 0;
-    this.nextMusicTime = 0;
-    this.musicNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 493.88, 659.25, 783.99, 659.25, 440, 587.33, 698.46, 587.33];
-  }
-  get muted() { return this.musicMuted && this.sfxMuted; }
-  unlock() {
-    if (!this.context) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        this.context = new AudioContextClass();
-        this.musicBus = this.context.createGain();
-        this.sfxBus = this.context.createGain();
-        this.musicBus.connect(this.context.destination);
-        this.sfxBus.connect(this.context.destination);
-        this.applyBusState();
-      }
-    }
-    if (this.context && this.context.state === 'suspended') this.context.resume();
-  }
-  applyBusState() {
-    if (!this.context) return;
-    const now = this.context.currentTime;
-    this.musicBus.gain.setValueAtTime(this.musicMuted ? 0 : 1, now);
-    this.sfxBus.gain.setValueAtTime(this.sfxMuted ? 0 : 1, now);
-  }
-  toggleMusic() {
-    this.musicMuted = !this.musicMuted;
-    this.storage.setBoolean('musicMuted', this.musicMuted);
-    this.applyBusState();
-  }
-  toggleSfx() {
-    this.sfxMuted = !this.sfxMuted;
-    this.storage.setBoolean('sfxMuted', this.sfxMuted);
-    this.applyBusState();
-  }
-  toggle() {
-    const muteBoth = !(this.musicMuted && this.sfxMuted);
-    this.musicMuted = muteBoth;
-    this.sfxMuted = muteBoth;
-    this.storage.setBoolean('musicMuted', muteBoth);
-    this.storage.setBoolean('sfxMuted', muteBoth);
-    this.storage.setBoolean('muted', muteBoth);
-    this.applyBusState();
-  }
-  tone(frequency, duration, type, delay, volume) {
-    if (this.sfxMuted || !this.context) return;
-    const start = this.context.currentTime + delay;
-    const oscillator = this.context.createOscillator();
-    const gain = this.context.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency, start);
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-    oscillator.connect(gain);
-    gain.connect(this.sfxBus);
-    oscillator.start(start);
-    oscillator.stop(start + duration);
-  }
-  musicTone(frequency, start) {
-    const oscillator = this.context.createOscillator();
-    const gain = this.context.createGain();
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(frequency, start);
-    gain.gain.setValueAtTime(0.018, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.23);
-    oscillator.connect(gain);
-    gain.connect(this.musicBus);
-    oscillator.start(start);
-    oscillator.stop(start + 0.24);
-  }
-  updateMusic() {
-    if (!this.context || this.musicMuted || document.hidden) return;
-    const now = this.context.currentTime;
-    if (this.nextMusicTime < now - 0.3) this.nextMusicTime = now + 0.03;
-    if (!this.nextMusicTime) this.nextMusicTime = now + 0.03;
-    while (this.nextMusicTime < now + 0.22) {
-      this.musicTone(this.musicNotes[this.musicStep], this.nextMusicTime);
-      this.musicStep = (this.musicStep + 1) % this.musicNotes.length;
-      this.nextMusicTime += 0.24;
-    }
-  }
-  flap() { this.tone(600, 0.06, 'sine', 0, 0.13); }
-  score() {
-    this.tone(800, 0.075, 'sine', 0, 0.11);
-    this.tone(1000, 0.09, 'sine', 0.075, 0.11);
-  }
-  collision() { this.tone(150, 0.2, 'sawtooth', 0, 0.15); }
-}
-
-function bindAudioControls(audio) {
-  const musicButton = document.getElementById('music-toggle');
-  const sfxButton = document.getElementById('sfx-toggle');
-  function sync() {
-    const musicOn = !audio.musicMuted;
-    const sfxOn = !audio.sfxMuted;
-    musicButton.dataset.state = musicOn ? 'on' : 'off';
-    sfxButton.dataset.state = sfxOn ? 'on' : 'off';
-    musicButton.setAttribute('aria-pressed', String(musicOn));
-    sfxButton.setAttribute('aria-pressed', String(sfxOn));
-    musicButton.querySelector('small').textContent = musicOn ? 'ON' : 'OFF';
-    sfxButton.querySelector('small').textContent = sfxOn ? 'ON' : 'OFF';
-  }
-  musicButton.addEventListener('click', function () { audio.unlock(); audio.toggleMusic(); sync(); });
-  sfxButton.addEventListener('click', function () { audio.unlock(); audio.toggleSfx(); sync(); });
-  sync();
-  return sync;
 }
 
 class Bird {
@@ -1059,7 +937,6 @@ class MenuState {
     context.font = 'bold 6px "PixelArcade", monospace';
     context.fillText('ARROWS: BIOME  /  W: WEATHER', WIDTH / 2, 540);
     context.restore();
-    this.game.drawMute(context);
   }
   flap() {
     this.game.startPlaying();
@@ -1074,7 +951,6 @@ class PlayingState {
   }
   onPass() {
     this.game.score += 1;
-    this.game.sound.score();
   }
   update(dt) {
     const game = this.game;
@@ -1094,7 +970,6 @@ class PlayingState {
     this.game.drawWorld(context, true);
     drawScoreDigits(context, this.game.score);
     this.game.drawPause(context, false);
-    this.game.drawMute(context);
   }
   flap() { this.game.flapBird(); }
 }
@@ -1156,7 +1031,6 @@ class PausedState {
     context.fillText('P / ESC / TAP', WIDTH / 2, 378);
     context.restore();
     this.game.drawPause(context, true);
-    this.game.drawMute(context);
   }
   flap() { this.game.resumeCountdown(); }
 }
@@ -1187,7 +1061,6 @@ class CountdownState {
     this.game.drawWorld(context, true);
     drawScoreDigits(context, this.game.score);
     drawCountdownDigit(context, Number(this.getLabel()));
-    this.game.drawMute(context);
   }
   flap() {}
 }
@@ -1253,7 +1126,6 @@ class GameOverState {
     context.font = 'bold 13px "PixelArcade", monospace';
     context.fillText('ENTER / TAP: MAIN MENU', WIDTH / 2, layout.menuY + 20);
     context.restore();
-    this.game.drawMute(context);
   }
   flap() {
     this.game.startPlaying();
@@ -1262,9 +1134,8 @@ class GameOverState {
 }
 
 class InputManager {
-  constructor(flapHandler, muteHandler, keyHandler, actionHandler) {
+  constructor(flapHandler, keyHandler, actionHandler) {
     this.flapHandler = flapHandler;
-    this.muteHandler = muteHandler;
     this.keyHandler = keyHandler;
     this.actionHandler = actionHandler;
     this.onKeyDown = this.onKeyDown.bind(this);
@@ -1279,9 +1150,6 @@ class InputManager {
       this.flapHandler();
     } else if (this.keyHandler && this.keyHandler(event)) {
       event.preventDefault();
-    } else if (event.code === 'KeyM') {
-      event.preventDefault();
-      this.muteHandler();
     }
   }
   onPointer(event) {
@@ -1290,8 +1158,7 @@ class InputManager {
     const source = event.touches ? event.touches[0] : event;
     const x = (source.clientX - rect.left) * WIDTH / rect.width;
     const y = (source.clientY - rect.top) * HEIGHT / rect.height;
-    if (x >= 350 && y <= 52) this.muteHandler();
-    else if (this.actionHandler && this.actionHandler(x, y)) return;
+    if (this.actionHandler && this.actionHandler(x, y)) return;
     else this.flapHandler();
   }
 }
@@ -1317,8 +1184,6 @@ class Game {
   constructor() {
     this.fontReady = false;
     this.storage = new Storage('flappyCanvas.');
-    this.sound = new SoundManager(this.storage);
-    this.syncAudioControls = bindAudioControls(this.sound);
     this.best = this.storage.getNumber('best', 0);
     this.username = this.storage.getString('username', '').replace(/[^A-Z0-9]/gi, '').slice(0, 10).toUpperCase();
     const savedLeaderboard = this.storage.getJSON('leaderboard', []);
@@ -1343,7 +1208,6 @@ class Game {
     this.newBest = false;
     this.shakeDuration = 0.32;
     this.shakeTime = 0;
-    this.muteCrossExtent = 11;
     this.pauseButton = { x: 309, y: 9, width: 38, height: 38 };
     this.currentGhost = new Float32Array(18000);
     this.previousGhost = new Float32Array(18000);
@@ -1360,24 +1224,16 @@ class Game {
     this.machine.set('MENU', this.menu);
     this.input = new InputManager(
       this.handleFlap.bind(this),
-      this.toggleMute.bind(this),
       this.handleMenuKey.bind(this),
       this.handleCanvasAction.bind(this)
     );
     this.loop = new GameLoop(this.update.bind(this), this.draw.bind(this));
   }
   handleFlap() {
-    this.sound.unlock();
     this.machine.flap();
   }
   flapBird() {
     this.bird.flap();
-    this.sound.flap();
-  }
-  toggleMute() {
-    this.sound.unlock();
-    this.sound.toggle();
-    this.syncAudioControls();
   }
   togglePause() {
     if (this.machine.name === 'PLAYING') this.machine.set('PAUSED', this.paused);
@@ -1549,7 +1405,6 @@ class Game {
   }
   endGame() {
     if (this.machine.name !== 'PLAYING') return;
-    this.sound.collision();
     this.shakeTime = this.shakeDuration;
     if (this.score > this.best) {
       this.best = this.score;
@@ -1562,7 +1417,6 @@ class Game {
     this.machine.set('GAME_OVER', this.gameOver);
   }
   update(dt) {
-    this.sound.updateMusic();
     this.machine.update(dt);
     if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
   }
@@ -1608,39 +1462,6 @@ class Game {
     } else {
       context.fillRect(centerX - 8, centerY - 9, 6, 18);
       context.fillRect(centerX + 2, centerY - 9, 6, 18);
-    }
-    context.restore();
-  }
-  drawMute(context) {
-    context.save();
-    context.translate(371, 28);
-    context.fillStyle = '#102f3a';
-    context.fillRect(-19, -19, 38, 38);
-    context.fillStyle = '#F7D154';
-    context.fillRect(-15, -15, 30, 30);
-    context.fillStyle = '#102f3a';
-    context.beginPath();
-    context.moveTo(-10, -4);
-    context.lineTo(-5, -4);
-    context.lineTo(2, -10);
-    context.lineTo(2, 10);
-    context.lineTo(-5, 4);
-    context.lineTo(-10, 4);
-    context.closePath();
-    context.fill();
-    context.strokeStyle = '#102f3a';
-    context.lineWidth = 2.5;
-    if (this.sound.muted) {
-      context.beginPath();
-      context.moveTo(5, -6);
-      context.lineTo(this.muteCrossExtent, 6);
-      context.moveTo(this.muteCrossExtent, -6);
-      context.lineTo(5, 6);
-      context.stroke();
-    } else {
-      context.beginPath();
-      context.arc(2, 0, 8, -0.8, 0.8);
-      context.stroke();
     }
     context.restore();
   }

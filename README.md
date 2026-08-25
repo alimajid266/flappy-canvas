@@ -1,6 +1,6 @@
 # Flappy Canvas
 
-A self-contained retro Flappy Bird-style browser game built with the HTML5 Canvas API. The complete runtime—styles, embedded pixel font, gameplay code, procedural art, synthesized sound, menus, persistence, pause flow, weather, and replay ghost—lives in [`index.html`](./index.html).
+A self-contained retro Flappy Bird-style browser game built with the HTML5 Canvas API. The complete runtime—styles, embedded pixel font, gameplay code, procedural art, menus, persistence, pause flow, weather, and replay ghost—lives in [`index.html`](./index.html).
 
 ## Project status
 
@@ -18,8 +18,6 @@ Current features include:
 - Clear and Rain weather modes
 - Local username, best score, and top-five leaderboard
 - Previous-run ghost replay
-- Original procedural chiptune music plus synthesized Web Audio sound effects
-- Independent, persistent Music and SFX controls in the shared arcade rail
 - Keyboard, mouse, pointer, and touch controls
 - Responsive arcade-library rail
 
@@ -40,7 +38,6 @@ Current features include:
 | State updates | Separate `update(dt)` and `draw(ctx)` methods |
 | Maximum update delta | 0.1 seconds |
 | Persistence | Browser `localStorage` |
-| Audio | Two Web Audio gain buses with procedural music and synthesized effects; created after user input |
 | Runtime dependencies | None |
 | Recommended browser | Current Firefox, Chrome, Edge, or Safari |
 
@@ -99,9 +96,6 @@ Normal starts and game-over retries enter gameplay immediately. Only unpausing t
 | Resume | `P`, `Esc`, or Space | Resume button, play button, or tap |
 | Return to menu while paused | — | Main Menu button |
 | Return to menu after game over | Enter | Main Menu button |
-| Toggle both Music and SFX | `M` | Speaker button |
-| Toggle music only | — | **MUSIC** button in the arcade rail |
-| Toggle sound effects only | — | **SFX** button in the arcade rail |
 | Change biome on menu | Left / Right | Tap left/right side of Biome row |
 | Change weather on menu | `W`, Up / Down | Tap left/right side of Weather row |
 | Edit username | A–Z, 0–9, Backspace | Keyboard entry |
@@ -119,13 +113,8 @@ The following values are stored only in the current browser profile under the `f
 - `leaderboard`
 - `biome`
 - `weather`
-- `musicMuted`
-- `sfxMuted`
-- `muted` (legacy compatibility for the combined mute shortcut)
 
 Clearing site data resets these values. The leaderboard is local-only and is not shared with other devices or players.
-
-Music and sound effects are generated locally; the game downloads no audio files. Browser autoplay rules are respected: the `AudioContext` remains uncreated until the player clicks, taps, or uses an audio control. Music and SFX use separate gain buses, so either category can remain active while the other is disabled.
 
 ## Networking and deployment
 
@@ -136,7 +125,7 @@ Flappy Canvas is a static client-side application:
 ```text
 Browser
   ├── GET /index.html from a static HTTP server
-  ├── Canvas/Web Audio execution inside the browser
+  ├── Canvas execution inside the browser
   └── localStorage on the same device
 ```
 
@@ -234,7 +223,7 @@ for test in test_*.py; do
 done
 ```
 
-Tests cover gameplay physics, pipe generation and reachability, collision behavior, score persistence, pause freezing, resume-only countdown, rain freezing, responsive high-resolution Canvas rendering, font startup, pointer hit regions, ghost replay, performance, visual states, autoplay-safe audio startup, independent gain states, and audio-setting persistence.
+Tests cover gameplay physics, pipe generation and reachability, collision behavior, score persistence, pause freezing, resume-only countdown, rain freezing, responsive high-resolution Canvas rendering, font startup, pointer hit regions, ghost replay, performance, and visual states.
 
 ## Git repository manual
 
@@ -278,7 +267,7 @@ Replace `OWNER` and the URL with the actual account and repository. Do not add c
 - Weather is cosmetic and never affects collision or scoring.
 - Pipe gaps are constrained between consecutive spawns to avoid unreachable transitions.
 - Paused, countdown, and game-over states freeze world movement.
-- Audio starts only after a user gesture to comply with browser autoplay policies.
+
 
 ## Troubleshooting
 
@@ -300,9 +289,6 @@ Perform a hard reload and clear the browser cache for `localhost`. Local scores 
 
 Use a current browser at its default page zoom, reload after resizing the window, and verify JavaScript is enabled. The backing store should match the displayed Canvas size times the device pixel ratio.
 
-### Sound is silent
-
-Interact with the page once to unlock Web Audio, then verify the speaker control is not muted.
 
 ### Automated tests cannot launch Firefox
 

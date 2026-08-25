@@ -8,9 +8,6 @@ driver=webdriver.Firefox(options=options,service=Service(ROOT+'/geckodriver'))
 try:
     driver.set_window_size(1280,900);driver.get('http://127.0.0.1:8765/');time.sleep(.2)
     driver.save_screenshot(ROOT+'/updated-full-ui.png')
-    driver.execute_script("window.__game.sound.muted=true")
-    time.sleep(.03)
-    driver.save_screenshot(ROOT+'/updated-muted.png')
     driver.execute_script("""
       const g=window.__game;g.startPlaying();g.previousGhostCount=300;
       for(let i=0;i<300;i++) g.previousGhost[i]=235+Math.sin(i*.08)*70;
